@@ -1,110 +1,31 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <base target="_top">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <style>
-    :root{--bg:#0b1220;--panel:#121e30;--panel2:#17263b;--line:#263750;--muted:#8fa3bd;--text:#edf4ff;--green:#19c784;--red:#ff6375;--gold:#f5bd4f;--blue:#5da9ff}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,sans-serif}
-    header{padding:18px 16px;background:#101c2d;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-    .head{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    h1{font-size:18px;margin:0;letter-spacing:.4px}.sub{color:var(--muted);font-size:11px;margin-top:5px}
-    button,select{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:10px 12px}
-    button{cursor:pointer}main{max-width:1200px;margin:auto;padding:16px}
-    .status{color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
-    .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-width:0}
-    .kicker{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px}
-    .value{font-size:22px;font-weight:700;margin-top:8px}.small{font-size:12px;color:var(--muted);margin-top:6px}
-    .section{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 10px;flex-wrap:wrap}
-    h2{font-size:15px;margin:0}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
-    table{width:100%;border-collapse:collapse;min-width:650px;background:var(--panel)}
-    th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px}
-    th{color:var(--muted);font-weight:600;background:#152338}tr:last-child td{border:0}
-    .buy{color:var(--green);font-weight:bold}.sell{color:var(--red);font-weight:bold}.hold{color:var(--gold);font-weight:bold}
-    .chartbox{height:280px}.note{background:#2a2417;border:1px solid #554322;color:#f4d69a;padding:12px;border-radius:9px;line-height:1.5;font-size:12px;margin-top:14px}
-    .error{color:var(--red);padding:14px}.pill{padding:5px 8px;border-radius:20px;background:#203149;color:#bdd8f7;font-size:11px}
-    @media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:12px}.value{font-size:19px}header{padding:14px 12px}}
-    @media(max-width:380px){.grid{grid-template-columns:1fr 1fr}.value{font-size:17px}}
-  </style>
-</head>
-<body>
-<header><div class="head">
-  <div><h1>SHASHIKANT STOCK LIVE SYSTEM</h1><div class="sub">INDIAN MARKET · COMMODITIES · GLOBAL MARKETS</div></div>
-  <div style="display:flex;gap:8px;align-items:center"><span class="pill" id="feedState">Connecting…</span><button onclick="loadDashboard()">↻ Refresh</button></div>
-</div></header>
+<!doctype html>
+<html><head><base target="_top"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{--bg:#08111e;--panel:#111e30;--line:#26384f;--muted:#9aadc4;--txt:#eef5ff;--green:#19c784;--red:#ff6375;--gold:#f5bd4f;--blue:#65adff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px Arial,sans-serif}header{padding:15px;background:#101c2d;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}.head,main{max-width:1200px;margin:auto}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}h1{font-size:17px;margin:0}.sub,.muted{color:var(--muted);font-size:11px;margin-top:5px}main{padding:14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button,select{background:#1b2c43;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:9px 11px}button{cursor:pointer}.pill{border-radius:20px;background:#20334c;padding:6px 9px;font-size:11px;color:#c6dcf7}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:13px;min-width:0}.label{color:var(--muted);font-size:11px;text-transform:uppercase}.price{font-size:22px;font-weight:bold;margin-top:7px}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}.section{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:20px 0 9px}h2{font-size:15px;margin:0}.chart{height:390px}.chartcard{padding:8px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;min-width:680px;background:var(--panel)}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:12px;white-space:nowrap}th{color:var(--muted);background:#15243a}.notice{margin-top:14px;padding:12px;border:1px solid #5c4825;background:#2a2418;color:#f6d99e;border-radius:9px;font-size:12px;line-height:1.5}.signals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.error{color:var(--red)}@media(max-width:700px){.grid{grid-template-columns:repeat(2,1fr)}.signals{grid-template-columns:1fr}.chart{height:310px}.price{font-size:18px}main{padding:10px}}
+</style></head><body>
+<header><div class="head"><div><h1>SHASHIKANT STOCK LIVE SYSTEM</h1><div class="sub">FREE MARKET DATA · INTRADAY CHART · 10-MINUTE OUTLOOK</div></div><div class="toolbar"><span class="pill" id="feed">Connecting…</span><button onclick="load()">↻ Refresh</button></div></div></header>
 <main>
-  <div class="section"><h2>Market Overview</h2><span class="status" id="updated">Waiting for data…</span></div>
-  <div class="grid" id="overview">
-    <div class="card"><div class="kicker">NIFTY 50</div><div class="value">--</div><div class="small">Loading quote</div></div>
-    <div class="card"><div class="kicker">BANK NIFTY</div><div class="value">--</div><div class="small">Loading quote</div></div>
-    <div class="card"><div class="kicker">BUY SIGNALS</div><div class="value">--</div><div class="small">Based on available sheet data</div></div>
-    <div class="card"><div class="kicker">SELL SIGNALS</div><div class="value">--</div><div class="small">Based on available sheet data</div></div>
-  </div>
-
-  <div class="section"><h2>Live Signals</h2><span class="pill">Formula-based market bias</span></div>
-  <div class="tablewrap"><table><thead><tr><th>Symbol</th><th>LTP</th><th>Change %</th><th>Signal</th><th>Stop Loss</th><th>Target 1</th><th>Target 2</th></tr></thead><tbody id="signals"><tr><td colspan="7">Loading…</td></tr></tbody></table></div>
-
-  <div class="section"><h2>Commodities & Global Markets</h2><span class="pill">MCX / Global feed status</span></div>
-  <div class="tablewrap"><table><thead><tr><th>Instrument</th><th>Market</th><th>LTP</th><th>Change %</th><th>Feed Status</th></tr></thead><tbody id="commodities"><tr><td colspan="5">Loading…</td></tr></tbody></table></div>
-
-  <div class="section"><h2>US Market Impact</h2><span class="pill">Global sentiment reference</span></div>
-  <div class="tablewrap"><table><thead><tr><th>Instrument</th><th>LTP</th><th>Change %</th><th>India Impact</th></tr></thead><tbody id="usImpact"><tr><td colspan="4">Loading…</td></tr></tbody></table></div>
-
-  <div class="section"><h2>Company Chart</h2><select id="symbolSelect" onchange="drawSelectedChart()"><option value="NIFTY 50">NIFTY 50</option><option value="BANK NIFTY">BANK NIFTY</option><option value="RELIANCE">RELIANCE</option><option value="HDFCBANK">HDFCBANK</option><option value="ICICIBANK">ICICIBANK</option><option value="SBIN">SBIN</option><option value="INFY">INFY</option><option value="TCS">TCS</option></select></div>
-  <div class="card chartbox"><canvas id="marketChart"></canvas></div>
-  <div class="note"><b>Important data note:</b> Google Finance quotes may be delayed, unavailable, or limited. This starter version does not fabricate MCX or crude-oil prices. MCX futures, live crude oil and broker-grade candles need a valid Dhan API/data-feed connection and authorized credentials.</div>
-  <div class="small" style="text-align:center;margin:18px 0">For research and market monitoring only. Signals are not guaranteed trading recommendations.</div>
+<div class="section"><h2>Market Overview</h2><span class="muted" id="updated">Loading…</span></div>
+<div class="grid" id="overview"><div class="card">Loading Nifty…</div><div class="card">Loading Bank Nifty…</div><div class="card">Loading Sensex…</div><div class="card">Loading feed…</div></div>
+<div class="section"><h2>10-Minute Signal Intelligence</h2><select id="market" onchange="selectMarket()"><option>NIFTY 50</option><option>BANK NIFTY</option><option>SENSEX</option><option>RELIANCE</option><option>HDFCBANK</option><option>ICICIBANK</option><option>SBIN</option><option>INFY</option><option>TCS</option></select></div>
+<div class="signals" id="intel"><div class="card">Waiting for data…</div></div>
+<div class="section"><h2>Exact OHLC Chart (provider candles)</h2><div class="toolbar"><select id="interval" onchange="loadChart()"><option>1m</option><option>3m</option><option>5m</option><option>15m</option><option>1h</option><option>1D</option></select><span class="pill" id="chartStatus">Candles loading</span></div></div>
+<div class="card chartcard"><div id="chart" class="chart"></div></div>
+<div class="section"><h2>Market Watch</h2><span class="muted">Yahoo Finance source</span></div>
+<div class="tablewrap"><table><thead><tr><th>Instrument</th><th>LTP</th><th>Change %</th><th>10m outlook</th><th>Confidence</th><th>RSI</th><th>Feed status</th></tr></thead><tbody id="watch"><tr><td colspan="7">Loading…</td></tr></tbody></table></div>
+<div class="notice"><b>Important:</b> Free Yahoo Finance data is unofficial and can be delayed, throttled, or unavailable. “10-minute outlook” is a rule-based estimate from recent candles (EMA 9/20, RSI and momentum), not a proven prediction or guaranteed accuracy. Do not treat it as an automatic BUY/SELL instruction. Wait for confirmation and verify prices with your broker before placing any order.</div>
+<div class="muted" style="text-align:center;margin:15px 0">Research dashboard only · No order placement · Not investment advice</div>
 </main>
 <script>
-let dashboard=null, chart=null;
-function val(v){return v===null||v===undefined||v===''?'—':v}
-function cls(v){v=String(v||'').toUpperCase();return v.includes('BUY')||v.includes('POSITIVE')?'buy':v.includes('SELL')||v.includes('NEGATIVE')?'sell':'hold'}
-function cell(v,c){return '<td class="'+(c||'')+'">'+val(v)+'</td>'}
-function renderRows(id,rows,keys){
- const el=document.getElementById(id);
- if(!rows||!rows.length){el.innerHTML='<tr><td colspan="'+keys.length+'">No data available</td></tr>';return}
- el.innerHTML=rows.map(o=>'<tr>'+keys.map(k=>cell(o[k],k==='Signal'||k==='India Impact'?cls(o[k]):'')).join('')+'</tr>').join('');
-}
-function renderOverview(rows){
- const get=n=>rows.find(x=>x.Symbol===n)||{};
- const nifty=get('NIFTY 50'),bank=get('BANK NIFTY');
- const buys=rows.filter(x=>x.Signal==='BUY').length,sells=rows.filter(x=>x.Signal==='SELL').length;
- const cards=[
-  ['NIFTY 50',val(nifty.LTP),val(nifty['Change %'])+'%'],
-  ['BANK NIFTY',val(bank.LTP),val(bank['Change %'])+'%'],
-  ['BUY SIGNALS',buys,'Current formula signals'],
-  ['SELL SIGNALS',sells,'Current formula signals']
- ];
- document.getElementById('overview').innerHTML=cards.map(c=>'<div class="card"><div class="kicker">'+c[0]+'</div><div class="value">'+c[1]+'</div><div class="small">'+c[2]+'</div></div>').join('');
-}
-function loadDashboard(){
- document.getElementById('feedState').textContent='Updating…';
- google.script.run.withSuccessHandler(data=>{
-  dashboard=data;document.getElementById('feedState').textContent='Connected';
-  document.getElementById('updated').textContent='Updated: '+new Date(data.updatedAt).toLocaleString();
-  renderOverview(data.signals||[]);
-  renderRows('signals',data.signals,['Symbol','LTP','Change %','Signal','Stop Loss','Target 1','Target 2']);
-  renderRows('commodities',data.commodities,['Instrument','Market','LTP','Change %','Feed Status']);
-  renderRows('usImpact',data.usImpact,['US Market Instrument','LTP','Change %','India Impact']);
-  drawSelectedChart();
- }).withFailureHandler(err=>{
-  document.getElementById('feedState').textContent='Error';
-  document.getElementById('signals').innerHTML='<tr><td colspan="7" class="error">'+(err.message||err)+'</td></tr>';
- }).getDashboardData();
-}
-function drawSelectedChart(){
- if(!dashboard)return;
- const name=document.getElementById('symbolSelect').value;
- const item=(dashboard.signals||[]).find(x=>x.Symbol===name);
- const price=parseFloat(String(item&&item.LTP||'').replace(/,/g,''));
- const labels=price?['Previous close','Current']:['No quote','Waiting for feed'];
- const values=price?[parseFloat(String(item['Previous Close']||price).replace(/,/g,'')),price]:[0,0];
- const ctx=document.getElementById('marketChart').getContext('2d');
- if(chart)chart.destroy();
- chart=new Chart(ctx,{type:'line',data:{labels,datasets:[{label:name+' (available quote snapshot)',data:values,borderColor:'#5da9ff',backgroundColor:'rgba(93,169,255,.12)',fill:true,tension:.25,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#edf4ff'}}},scales:{x:{ticks:{color:'#8fa3bd'},grid:{color:'#263750'}},y:{ticks:{color:'#8fa3bd'},grid:{color:'#263750'}}}}});
-}
-loadDashboard();setInterval(loadDashboard,60000);
-</script>
-</body>
-</html>
+let state=null,chart=null,candleSeries=null,resizeObs=null;
+const fmt=x=>x==null||!isFinite(Number(x))?'—':Number(x).toLocaleString('en-IN',{maximumFractionDigits:2});
+const pct=x=>x==null?'—':(Number(x)>0?'+':'')+Number(x).toFixed(2)+'%';
+function card(name,q){const cls=q.changePct>0?'green':q.changePct<0?'red':'gold';return '<div class="card"><div class="label">'+name+'</div><div class="price">'+fmt(q.price)+'</div><div class="'+cls+'">'+pct(q.changePct)+'</div><div class="muted">'+(q.feedStatus||'')+'</div></div>'}
+function load(){document.getElementById('feed').textContent='Refreshing…';google.script.run.withSuccessHandler(d=>{state=d;document.getElementById('feed').textContent='Free feed · unofficial';document.getElementById('updated').textContent='Updated '+new Date(d.updatedAt).toLocaleTimeString();const ix=['NIFTY 50','BANK NIFTY','SENSEX'];document.getElementById('overview').innerHTML=ix.map(n=>{const q=d.quotes.find(x=>x.symbol===n)||{};return card(n,q)}).join('')+'<div class="card"><div class="label">Data source</div><div class="price" style="font-size:16px">FREE API</div><div class="muted">Not exchange-authorized live feed</div></div>';document.getElementById('watch').innerHTML=d.quotes.map(q=>'<tr><td>'+q.symbol+'</td><td>'+fmt(q.price)+'</td><td class="'+(q.changePct>0?'green':q.changePct<0?'red':'')+'">'+pct(q.changePct)+'</td><td>'+ (q.signal||'WAIT')+'</td><td>'+ (q.confidence?q.confidence+'%':'—')+'</td><td>'+fmt(q.rsi)+'</td><td>'+q.feedStatus+'</td></tr>').join('');selectMarket();}).withFailureHandler(e=>{document.getElementById('feed').textContent='Feed error';document.getElementById('watch').innerHTML='<tr><td colspan="7" class="error">'+(e.message||e)+'</td></tr>'}).getDashboardData()}
+function selectMarket(){if(!state)return;const name=document.getElementById('market').value,q=state.quotes.find(x=>x.symbol===name)||{};const cls=q.signal==='BUY BIAS'?'green':q.signal==='SELL BIAS'?'red':'gold';document.getElementById('intel').innerHTML='<div class="card"><div class="label">10-minute outlook</div><div class="price '+cls+'">'+(q.signal||'WAIT')+'</div><div class="muted">'+(q.reason||'Insufficient data')+'</div></div><div class="card"><div class="label">Model estimate · not target</div><div class="price">'+fmt(q.forecast10m)+'</div><div class="muted">EMA9 '+fmt(q.ema9)+' · EMA20 '+fmt(q.ema20)+'</div></div><div class="card"><div class="label">Confidence / RSI</div><div class="price">'+(q.confidence?q.confidence+'%':'—')+' / '+fmt(q.rsi)+'</div><div class="muted">Heuristic score; not tested accuracy</div></div>';loadChart()}
+function loadChart(){const name=document.getElementById('market').value,iv=document.getElementById('interval').value;document.getElementById('chartStatus').textContent='Loading '+iv+'…';google.script.run.withSuccessHandler(d=>{draw(d.candles||[]);document.getElementById('chartStatus').textContent=d.source+' · '+(d.candles||[]).length+' candles'}).withFailureHandler(e=>{document.getElementById('chartStatus').textContent='Unavailable: '+(e.message||e)}).getChartData(name,iv)}
+function draw(rows){const el=document.getElementById('chart');if(!chart){chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:'#111e30'},textColor:'#b9c9dc'},grid:{vertLines:{color:'#26384f'},horzLines:{color:'#26384f'}},rightPriceScale:{borderColor:'#40536a'},timeScale:{borderColor:'#40536a',timeVisible:true}});candleSeries=chart.addCandlestickSeries({upColor:'#19c784',downColor:'#ff6375',borderVisible:false,wickUpColor:'#19c784',wickDownColor:'#ff6375'});new ResizeObserver(()=>chart.applyOptions({width:el.clientWidth,height:el.clientHeight})).observe(el)}candleSeries.setData(rows.map(x=>({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close})).sort((a,b)=>a.time-b.time));chart.timeScale().fitContent()}
+load();setInterval(load,30000);
+</script></body></html>
