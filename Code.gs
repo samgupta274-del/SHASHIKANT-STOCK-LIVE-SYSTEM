@@ -177,3 +177,152 @@ function rsiSeries_(values, period) {
   for(let i=period+1;i<values.length;i++){const d=values[i]-values[i-1];ag=(ag*(period-1)+Math.max(d,0))/period;al=(al*(period-1)+Math.max(-d,0))/period;out[i]=al===0?100:100-100/(1+ag/al);}
   return out;
 }
+
+
+/* ===== LIVE DATA HARDENING PATCH (2026-12) =====
+ * Keeps the existing index.html API contract intact.
+ * Adds short cache, retry handling, null-safe candles and clearer feed status.
+ * Yahoo Finance is unofficial and must not be treated as exchange-authorized live data.
+ */
+function getDashboardData() {
+  var names = Object.keys(SYMBOLS);
+  var quotes = [];
+  for (var i = 0; i < names.length; i++) {
+    var name = names[i];
+    try {
+      var d = getYahooChart_(SYMBOLS[name], '1m', '1d');
+      var candles = cleanCandles_(d.quote, d.timestamps);
+      if (!candles.length) throw new Error('Provider returned no valid candles');
+      var last = candles[candles.length - 1].close;
+      var prev = Number(d.meta.chartPreviousClose || d.meta.previousClose || 0);
+      if (!(prev > 0)) {
+        // Use the first valid candle only as a last-resort reference, never a hardcoded quote.
+        prev = candles.length > 1 ? candles[0].close : last;
+      }
+      var tech = analyse_(candles);
+      quotes.push({
+        symbol: name,
+        price: last,
+        previousClose: prev,
+        changePct: prev > 0 ? ((last - prev) / prev) * 100 : null,
+        candles: candles.slice(-120),
+        feedStatus: 'Yahoo Finance · unofficial',
+        updatedAt: new Date().toISOString(),
+        marketTime: d.meta && d.meta.exchangeTimezoneName ? d.meta.exchangeTimezoneName : '',
+        ...tech
+      });
+    } catch (err) {
+      quotes.push({
+        symbol: name, price: null, previousClose: null, changePct: null,
+        candles: [], signal: 'WAIT', confidence: 0, rsi: null, forecast10m: null,
+        feedStatus: 'UNAVAILABLE: ' + String(err && err.message ? err.message : err).slice(0, 140),
+        updatedAt: new Date().toISOString()
+      });
+    }
+  }
+  return {
+    title: APP_CONFIG.title,
+    updatedAt: new Date().toISOString(),
+    refreshSeconds: APP_CONFIG.refreshSeconds,
+    source: 'Yahoo Finance chart endpoint (unofficial)',
+    delayNote: 'Unofficial public feed; may be delayed, throttled or unavailable. Not an exchange-authorized execution feed.',
+    quotes: quotes
+  };
+}
+
+function getChartData(symbol, interval) {
+  var name = String(symbol || 'NIFTY 50').trim().toUpperCase();
+  if (!SYMBOLS[name]) throw new Error('Unsupported symbol: ' + name);
+  var map = {
+    '1m': ['1m', '1d'],
+    '3m': ['2m', '5d'],
+    '5m': ['5m', '5d'],
+    '15m': ['15m', '1mo'],
+    '1h': ['60m', '3mo'],
+    '1D': ['1d', '1y']
+  };
+  var selected = map[String(interval || '1m')] || map['1m'];
+  var d = getYahooChart_(SYMBOLS[name], selected[0], selected[1]);
+  var candles = cleanCandles_(d.quote, d.timestamps);
+  if (!candles.length) throw new Error('No chart candles available for ' + name + '. Try another timeframe.');
+  return {
+    symbol: name,
+    interval: interval || '1m',
+    candles: candles,
+    source: 'Yahoo Finance · unofficial',
+    updatedAt: new Date().toISOString()
+  };
+}
+
+/** Cached, retrying Yahoo chart fetch. Cache is deliberately short to reduce stale quotes. */
+function getYahooChart_(symbol, interval, range) {
+  var cache = CacheService.getScriptCache();
+  var key = 'yf_' + String(symbol + '_' + interval + '_' + range).replace(/[^A-Za-z0-9_]/g, '_');
+  try {
+    var cached = cache.get(key);
+    if (cached) return JSON.parse(cached);
+  } catch (cacheReadErr) {
+    // Continue to provider if cache is unavailable/corrupt.
+  }
+
+  var url = 'https://query1.finance.yahoo.com/v8/finance/chart/' +
+    encodeURIComponent(symbol) + '?range=' + encodeURIComponent(range) +
+    '&interval=' + encodeURIComponent(interval) + '&includePrePost=false';
+  var lastError = '';
+  for (var attempt = 0; attempt < 3; attempt++) {
+    try {
+      var response = UrlFetchApp.fetch(url, {
+        muteHttpExceptions: true,
+        followRedirects: true,
+        headers: {'User-Agent': 'Mozilla/5.0 (compatible; StockDashboard/1.0)'}
+      });
+      var code = response.getResponseCode();
+      if (code === 429 || code >= 500) {
+        lastError = 'Data provider HTTP ' + code + ' (temporary/rate limit)';
+        if (attempt < 2) Utilities.sleep(350 * (attempt + 1));
+        continue;
+      }
+      if (code !== 200) throw new Error('Data provider HTTP ' + code);
+      var json = JSON.parse(response.getContentText());
+      if (!json.chart || json.chart.error || !json.chart.result || !json.chart.result.length) {
+        var providerMessage = json.chart && json.chart.error && json.chart.error.description;
+        throw new Error(providerMessage || 'Provider returned no quote');
+      }
+      var result = json.chart.result[0];
+      if (!result.indicators || !result.indicators.quote || !result.indicators.quote.length) {
+        throw new Error('Provider response is missing quote fields');
+      }
+      var output = {meta: result.meta || {}, timestamps: result.timestamp || [], quote: result.indicators.quote[0]};
+      try { cache.put(key, JSON.stringify(output), interval === '1m' ? 20 : 60); } catch (cacheWriteErr) {}
+      return output;
+    } catch (err) {
+      lastError = String(err && err.message ? err.message : err);
+      if (attempt < 2 && !/^Data provider HTTP 4/.test(lastError)) Utilities.sleep(250 * (attempt + 1));
+      else if (/^Data provider HTTP 4/.test(lastError)) break;
+    }
+  }
+  throw new Error(lastError || 'Unable to fetch market data');
+}
+
+function cleanCandles_(quote, timestamps) {
+  var out = [];
+  if (!quote || !timestamps || !timestamps.length) return out;
+  var opens = quote.open || [], highs = quote.high || [], lows = quote.low || [];
+  var closes = quote.close || [], volumes = quote.volume || [];
+  for (var i = 0; i < timestamps.length; i++) {
+    var o = Number(opens[i]), h = Number(highs[i]), l = Number(lows[i]), c = Number(closes[i]);
+    if (!timestamps[i] || !isFinite(o) || !isFinite(h) || !isFinite(l) || !isFinite(c) ||
+        o <= 0 || h <= 0 || l <= 0 || c <= 0 || h < l) continue;
+    out.push({
+      time: Number(timestamps[i]), open: o, high: h, low: l, close: c,
+      volume: isFinite(Number(volumes[i])) ? Number(volumes[i]) : 0
+    });
+  }
+  out.sort(function(a, b) { return a.time - b.time; });
+  // Remove duplicate timestamps so Lightweight Charts receives clean series data.
+  var unique = [];
+  for (var j = 0; j < out.length; j++) {
+    if (!unique.length || unique[unique.length - 1].time !== out[j].time) unique.push(out[j]);
+  }
+  return unique;
+}
